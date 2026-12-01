@@ -9,7 +9,7 @@
   when: django_app_docker_dependencies | length > 0
 - name: Provision the volumes/persistent storage
   ansible.builtin.import_tasks: volumes.yml
-# Must run before the containers start: 
+# Must run before the containers start:
 # Docker creates volumes owned by root. If you then run a container as non-root, it crash-loops on newly created volumes.
 # This happens on first deploys of new OF environments for instance.
 # Setting the volume permissions first fixes that.
