@@ -3,9 +3,25 @@
   ansible.builtin.copy:
     content: |
       #!/usr/bin/python3
+      import json
       import socket
-      for p in range({{ django_app_docker_port_range.start }},{{ django_app_docker_port_range.end }}):
-          import socket
+      import subprocess
+
+      # Ports reserved by existing containers, including stopped or crash-looping ones.
+      # Those have no listening socket, so the bind test alone would report them free.
+      reserved = set()
+      ids = subprocess.run(["docker", "ps", "-aq"], capture_output=True, text=True, check=True).stdout.split()
+      if ids:
+          inspect = subprocess.run(["docker", "inspect", *ids], capture_output=True, text=True, check=True).stdout
+          for container in json.loads(inspect):
+              for bindings in (container["HostConfig"].get("PortBindings") or {}).values():
+                  for binding in bindings or []:
+                      if binding.get("HostPort"):
+                          reserved.add(int(binding["HostPort"]))
+
+      for p in range({{ django_app_docker_port_range.start }},{{ django_app_docker_port_range.end }} + 1):
+          if p in reserved:
+              continue
           s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
           try:
             s.bind(("",p))

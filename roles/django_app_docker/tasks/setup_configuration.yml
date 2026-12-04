@@ -4,8 +4,8 @@
 - name: setup_configuration | Wait for the app container te become available
   ansible.builtin.uri:
     url: http://127.0.0.1:{{ _django_app_docker_port }}
-  register: _result
-  until: _result.status == django_app_docker_setup_wait_status_code
+  register: _django_app_docker_setup_wait_result
+  until: _django_app_docker_setup_wait_result.status == django_app_docker_setup_wait_status_code
   retries: 720 # 720 * 5 seconds = 1hour (60*60/5)
   delay: 5 # Every 5 seconds
 

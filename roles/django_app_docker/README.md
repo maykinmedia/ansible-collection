@@ -72,7 +72,8 @@ Host machine interface:
   this number consumes more resources but allows you to handle more concurrent requests.
 * `django_app_docker_port_range` - ports published from Docker to the host. 
   A list of free ports in this range will be generated and assiged. Make sure
-  enough ports are available in the given range. Defaults to `14000-15000`.
+  enough ports are available in the given range. Both `start` and `end` are
+  included. Defaults to `14000-15000`.
 * Free-port allocation for a *new* container is serialized against every other
   port-allocating role/playbook on the same host, via a lock directory at
   `/tmp/portalloc.lock` (see the shared `portlock` role). Redeploys of existing

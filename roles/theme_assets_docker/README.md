@@ -4,7 +4,7 @@ Host machine interface:
 
 * `theme_assets_docker_port_range` - ports published from Docker to the host. A list of
   free ports in this range will be generated and assigned. Make sure enough ports are
-  available in the given range. Defaults to `11000-12000`.
+  available in the given range. Both `start` and `end` are included. Defaults to `11000-12000`.
 * Free-port allocation for a *new* container is serialized against every other
   port-allocating role/playbook on the same host, via a lock directory at
   `/tmp/portalloc.lock` (see the shared `portlock` role). Redeploys of existing
