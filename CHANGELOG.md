@@ -7,6 +7,8 @@
 - `django_app_docker` no longer hands out host ports that existing containers have reserved, including stopped
   or crash-looping ones. Before, flower could take the port of a crashed web container, so the next deploy
   failed with "port is already allocated".
+- `django_app_docker_port_range` and `theme_assets_docker_port_range` now include their `end` port. Before, the
+  last port of the range was never handed out.
 
 ## 2.5.2
 

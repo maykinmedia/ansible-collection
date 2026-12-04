@@ -19,7 +19,7 @@
                       if binding.get("HostPort"):
                           reserved.add(int(binding["HostPort"]))
 
-      for p in range({{ django_app_docker_port_range.start }},{{ django_app_docker_port_range.end }}):
+      for p in range({{ django_app_docker_port_range.start }},{{ django_app_docker_port_range.end }} + 1):
           if p in reserved:
               continue
           s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
