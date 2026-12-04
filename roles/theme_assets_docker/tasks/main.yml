@@ -68,7 +68,7 @@
     # For each container, either take the port on which it is running or take one of the free ports
     - name: Make list of ports for the containers
       ansible.builtin.set_fact:
-        _app_container_ports: "{{ lookup('template', 'ports.yml.j2') | from_yaml }}"
+        _theme_assets_docker_ports: "{{ lookup('template', 'ports.yml.j2') | from_yaml }}"
 
     - name: Run the app containers
       community.docker.docker_container:
@@ -97,7 +97,7 @@
         cpus: "{{ theme_assets_docker_cpus }}"
 
         published_ports:
-          - "127.0.0.1:{{ _app_container_ports[index] }}:8080"
+          - "127.0.0.1:{{ _theme_assets_docker_ports[index] }}:8080"
         comparisons:
           env: strict
           volumes: strict
@@ -105,7 +105,7 @@
       loop: "{{ theme_assets_docker_versions }}"
       loop_control:
         index_var: index
-      register: backend_ports
+      register: backend_ports  # noqa: var-naming[no-role-prefix] - read outside this role (django_app_nginx upstream)
   always:
     - name: Release port allocation lock
       ansible.builtin.import_role:

@@ -24,7 +24,7 @@
     owner: "{{ docker_app_user }}"
     group: "{{ docker_app_user }}"
     mode: u=rw,g=r,o=
-  register: _docker_env_file
+  register: _docker_app_env_file
 
 - name: Add docker volumes
   community.docker.docker_volume:
@@ -61,7 +61,7 @@
 
 - name: Generate list of free ports
   ansible.builtin.command: python3 /tmp/freeports.py
-  register: _docker_freeports
+  register: _docker_app_freeports
   no_log: true
   changed_when: false
 
@@ -75,7 +75,7 @@
 
 - name: Make list of container names
   ansible.builtin.set_fact:
-    _app_container_replicas_names: "{{ _app_container_replicas_names | default([]) + [[docker_app_name_prefix, docker_app_counter] | join('-')] }}"
+    _docker_app_replicas_names: "{{ _docker_app_replicas_names | default([]) + [[docker_app_name_prefix, docker_app_counter] | join('-')] }}"
   loop: "{{ range(docker_app_replicas) | list }}"
   loop_control:
     loop_var: docker_app_counter
@@ -83,11 +83,11 @@
 # For each container, either take the port on which it is running or take one of the free ports
 - name: Make list of ports for the containers
   ansible.builtin.set_fact:
-    _app_container_replica_ports: >-
-      {{ _app_container_replica_ports | default([]) +
+    _docker_app_replica_ports: >-
+      {{ _docker_app_replica_ports | default([]) +
       [_docker_app_container_info.results[docker_app_counter].exists
       | ternary(_docker_app_container_info.results[docker_app_counter].container.HostConfig.PortBindings[[app_port, 'tcp'] | join('/')][0].HostPort,
-      _docker_freeports.stdout_lines[docker_app_counter])] }}
+      _docker_app_freeports.stdout_lines[docker_app_counter])] }}
   loop: "{{ range(docker_app_replicas) | list }}"
   loop_control:
     loop_var: docker_app_counter
@@ -95,12 +95,12 @@
 - name: Run the app containers
   community.docker.docker_container:
     container_default_behavior: no_defaults
-    name: "{{ _app_container_replicas_names[docker_app_counter] }}"
+    name: "{{ _docker_app_replicas_names[docker_app_counter] }}"
     image: "{{ docker_app_image | mandatory }}"
-    hostname: "{{ _app_container_replicas_names[docker_app_counter] }}"
+    hostname: "{{ _docker_app_replicas_names[docker_app_counter] }}"
     state: "{{ docker_app_state }}"
     pull: true # always pull
-    restart: "{{ _docker_env_file.changed }}"
+    restart: "{{ _docker_app_env_file.changed }}"
     restart_policy: always
     networks:
       - name: "{{ docker_app_name_prefix }}"
@@ -123,7 +123,7 @@
     volumes: "{{ docker_app_volumes_mounts | default([]) }}"
 
     published_ports:
-      - "127.0.0.1:{{ _app_container_replica_ports[docker_app_counter] }}:{{ app_port }}"
+      - "127.0.0.1:{{ _docker_app_replica_ports[docker_app_counter] }}:{{ app_port }}"
     comparisons:
       env: strict
       volumes: strict
@@ -132,7 +132,7 @@
   loop_control:
     loop_var: docker_app_counter
     pause: "{{ docker_app_replicas_loop_pause }}"
-  register: backend_ports
+  register: backend_ports  # noqa: var-naming[no-role-prefix] - read outside this role (django_app_nginx upstream)
 
 - name: Clear docker image variable
   ansible.builtin.set_fact:
