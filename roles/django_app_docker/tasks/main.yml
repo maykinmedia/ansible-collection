@@ -11,6 +11,9 @@
   ansible.builtin.import_tasks: volumes.yml
 - name: Setup docker network
   ansible.builtin.import_tasks: network.yml
+# Before the app containers, so the mail host exists when they (re)start
+- name: Run or remove the mailpit container
+  ansible.builtin.import_tasks: mailpit.yml
 - name: Run docker containers
   ansible.builtin.import_tasks: containers.yml
 - name: Set volume permissions

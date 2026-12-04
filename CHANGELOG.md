@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.6.0
+
+- [`Taiga #1788`][#1788] Added support for [Mailpit](https://mailpit.axllent.org/) running in a container per environment.
+  The web UI is available at https://environment/\_mailpit/.
+
+[#1788]: https://taiga.maykinmedia.nl/project/maykin-intranet/issue/1788
+
 ## 2.5.2
 
 - [`Taiga #1750`][#1750] `django_app_docker` (web replicas and flower) and `theme_assets_docker` now give an existing

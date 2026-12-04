@@ -95,6 +95,33 @@ Celery integration
   credentials, giving insight into the application internals and possibly data as task
   arguments.
 
+Catching e-mail with Mailpit
+
+For test environments you can set `django_app_docker_use_mailpit: true`. The role then
+runs a `<prefix>-mailpit` container ([Mailpit](https://mailpit.axllent.org/)) and points
+the app's `EMAIL_*` settings at it, so no e-mail is actually sent. The regular
+`django_app_docker_mail_*` settings are kept and used again when Mailpit is turned off;
+the container is then removed (the `<prefix>-mailpit` volume with the caught e-mail is kept).
+
+* `django_app_docker_mailpit_password` (required) and `django_app_docker_mailpit_user` -
+  basic auth for the web UI. The caught e-mail can contain personal data, so use a vault
+  secret. No spaces or colons.
+* `django_app_docker_mailpit_url_prefix` - path of the web UI, default `_mailpit`.
+* `django_app_docker_mailpit_max_messages` / `django_app_docker_mailpit_max_age` - retention,
+  default 50 messages / 3 days.
+* The web UI is published on `127.0.0.1` with a free port from `django_app_docker_port_range`.
+  The fact `django_app_docker_mailpit_port` holds that port, proxy it in your nginx vhost:
+
+  ```nginx
+  location /_mailpit/ {
+      proxy_pass http://127.0.0.1:{{ django_app_docker_mailpit_port }};
+      proxy_http_version 1.1;
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection "upgrade";
+      proxy_set_header Host $host;
+  }
+  ```
+
 **Facts set**
 
 This role sets some facts that can be used in subsequent roles:

@@ -1,0 +1,73 @@
+---
+# Mailpit catches all outgoing e-mail of the app (see env.j2) and shows it in a web UI.
+# The UI port is allocated the same way as for flower.
+
+- name: mailpit | Check that a password is set for the web UI
+  ansible.builtin.assert:
+    that:
+      - django_app_docker_mailpit_password | length > 0
+      - "' ' not in django_app_docker_mailpit_password and ':' not in django_app_docker_mailpit_password"
+    fail_msg: django_app_docker_mailpit_password must be set and must not contain spaces or colons
+    quiet: true
+  when: django_app_docker_use_mailpit
+
+- name: mailpit | Check if the mailpit container already exists and register its port
+  community.docker.docker_container_info:
+    name: "{{ django_app_docker_name_prefix }}-mailpit"
+  register: _django_app_docker_container_info_mailpit
+
+# Empty when the mailpit container doesn't exist or has no fixed host port
+- name: mailpit | Get the current host port of the mailpit container
+  ansible.builtin.set_fact:
+    _django_app_docker_mailpit_current_port: >-
+      {{ _django_app_docker_container_info_mailpit.container.HostConfig.PortBindings['8025/tcp'][0].HostPort
+      | default('') }}
+
+- name: mailpit | Determine whether the mailpit container needs a newly allocated port
+  ansible.builtin.set_fact:
+    _django_app_docker_mailpit_needs_new_port: "{{ django_app_docker_use_mailpit and not _django_app_docker_mailpit_current_port }}"
+
+- name: mailpit | Allocate a port and run the mailpit container
+  when: django_app_docker_use_mailpit
+  block:
+    - name: mailpit | Provision the mailpit volume
+      community.docker.docker_volume:
+        name: "{{ django_app_docker_name_prefix }}-mailpit"
+
+    - name: mailpit | Acquire port allocation lock
+      ansible.builtin.import_role:
+        name: portlock
+        tasks_from: acquire
+      vars:
+        portlock_retries: "{{ django_app_docker_portlock_retries }}"
+        portlock_delay: "{{ django_app_docker_portlock_delay }}"
+        portlock_max_age: "{{ django_app_docker_portlock_max_age }}"
+      when: _django_app_docker_mailpit_needs_new_port
+
+    - name: mailpit | Get target machine free ports
+      ansible.builtin.import_tasks: freeports.yml
+      when: _django_app_docker_mailpit_needs_new_port
+
+    - name: mailpit | Run the mailpit container
+      community.docker.docker_container: "{{ lookup('template', 'mailpit-container.yml.j2') | from_yaml }}" # noqa: args[module]
+      register: _django_app_docker_mailpit_container
+
+    # Used by the nginx vhost template to proxy /<url_prefix>/ to the web UI
+    - name: mailpit | Register the mailpit web UI port
+      ansible.builtin.set_fact:
+        django_app_docker_mailpit_port: "{{ _django_app_docker_mailpit_container.container.HostConfig.PortBindings['8025/tcp'][0].HostPort }}"
+  always:
+    - name: mailpit | Release port allocation lock
+      ansible.builtin.import_role:
+        name: portlock
+        tasks_from: release
+      when: _django_app_docker_mailpit_needs_new_port
+
+# The volume with the caught e-mail is kept, remove it manually if no longer needed
+- name: mailpit | Remove the mailpit container when mailpit is disabled
+  community.docker.docker_container:
+    name: "{{ django_app_docker_name_prefix }}-mailpit"
+    state: absent
+  when:
+    - not django_app_docker_use_mailpit
+    - _django_app_docker_container_info_mailpit.exists
