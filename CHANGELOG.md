@@ -7,6 +7,16 @@
 
 [#1788]: https://taiga.maykinmedia.nl/project/maykin-intranet/issue/1788
 
+## 2.5.3
+
+- `django_app_docker` now sets the volume permissions before starting the containers. On a first deploy the
+  fresh, root-owned volumes made containers running as non-root crash on startup. Not anymore!
+- `django_app_docker` no longer hands out host ports that existing containers have reserved, including stopped
+  or crash-looping ones. Before, flower could take the port of a crashed web container, so the next deploy
+  failed with "port is already allocated".
+- `django_app_docker_port_range` and `theme_assets_docker_port_range` now include their `end` port. Before, the
+  last port of the range was never handed out.
+
 ## 2.5.2
 
 - [`Taiga #1750`][#1750] `django_app_docker` (web replicas and flower) and `theme_assets_docker` now give an existing

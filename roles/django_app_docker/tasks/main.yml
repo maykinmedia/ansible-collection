@@ -9,6 +9,12 @@
   when: django_app_docker_dependencies | length > 0
 - name: Provision the volumes/persistent storage
   ansible.builtin.import_tasks: volumes.yml
+# Must run before the containers start:
+# Docker creates volumes owned by root. If you then run a container as non-root, it crash-loops on newly created volumes.
+# This happens on first deploys of new OF environments for instance.
+# Setting the volume permissions first fixes that.
+- name: Set volume permissions
+  ansible.builtin.import_tasks: volumes_permissions.yml
 - name: Setup docker network
   ansible.builtin.import_tasks: network.yml
 # Before the app containers, so the mail host exists when they (re)start
@@ -16,8 +22,6 @@
   ansible.builtin.import_tasks: mailpit.yml
 - name: Run docker containers
   ansible.builtin.import_tasks: containers.yml
-- name: Set volume permissions
-  ansible.builtin.import_tasks: volumes_permissions.yml
 - name: Run setup-configuration
   ansible.builtin.import_tasks: setup_configuration.yml
   when: django_app_docker_config_enable

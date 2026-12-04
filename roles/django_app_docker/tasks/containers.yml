@@ -160,6 +160,7 @@
     - name: "containers | Run the celery flower container"
       community.docker.docker_container: "{{ lookup('template', 'celery-flower-container.yml.j2') | from_yaml }}" # noqa: args[module]
       when: django_app_docker_use_flower
+      register: flower_ports  # noqa: var-naming[no-role-prefix] - public name, may be used by playbooks
   always:
     - name: containers | Release port allocation lock
       ansible.builtin.import_role:
