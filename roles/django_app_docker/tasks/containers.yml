@@ -81,7 +81,9 @@
       loop_control:
         loop_var: django_app_docker_replica
         pause: "{{ django_app_docker_replicas_loop_pause }}"
-      register: backend_ports  # noqa: var-naming[no-role-prefix] - read outside this role (django_app_nginx upstream)
+      # Not prefixed on purpose: the nginx vhost templates of django_app_nginx and the deployment
+      # repos (open-forms, openinwoner, commonground, ...) read the ports from `backend_ports`.
+      register: backend_ports # noqa: var-naming[no-role-prefix]
   always:
     - name: containers | Release port allocation lock
       ansible.builtin.import_role:

@@ -1,0 +1,36 @@
+---
+
+container_default_behavior: no_defaults
+name: "{{ django_app_docker_name_prefix }}-mailpit"
+image: "{{ django_app_docker_mailpit_image }}"
+hostname: "{{ django_app_docker_name_prefix }}-mailpit"
+state: started
+pull: no  # only pull when missing, the image tag is pinned
+restart_policy: always
+{% include 'networks.yml.j2' %}
+
+privileged: no
+log_driver: json-file
+log_options:
+  max-size: 10m
+  max-file: '10'
+
+labels: {{ django_app_docker_mailpit_labels }}
+
+volumes:
+  - "{{ django_app_docker_name_prefix }}-mailpit:/data"
+
+env:
+  MP_DATABASE: /data/mailpit.db
+  MP_WEBROOT: "/{{ django_app_docker_mailpit_url_prefix }}/"
+  MP_UI_AUTH: "{{ django_app_docker_mailpit_user }}:{{ django_app_docker_mailpit_password }}"
+  MP_MAX_MESSAGES: "{{ django_app_docker_mailpit_max_messages | string }}"
+  MP_MAX_AGE: "{{ django_app_docker_mailpit_max_age }}"
+
+# Only the web UI is published (for nginx). SMTP (1025) is only reachable on the app network.
+published_ports:
+  - "127.0.0.1:{{ _django_app_docker_mailpit_current_port or (_django_app_docker_freeports.stdout_lines | first) }}:8025"
+
+comparisons:
+  env: strict
+  volumes: strict
