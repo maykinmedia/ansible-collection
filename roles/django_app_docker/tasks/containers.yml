@@ -81,7 +81,9 @@
       loop_control:
         loop_var: django_app_docker_replica
         pause: "{{ django_app_docker_replicas_loop_pause }}"
-      register: backend_ports
+      # Not prefixed on purpose: the nginx vhost templates of django_app_nginx and the deployment
+      # repos (open-forms, openinwoner, commonground, ...) read the ports from `backend_ports`.
+      register: backend_ports # noqa: var-naming[no-role-prefix]
   always:
     - name: containers | Release port allocation lock
       ansible.builtin.import_role:
@@ -158,7 +160,6 @@
     - name: "containers | Run the celery flower container"
       community.docker.docker_container: "{{ lookup('template', 'celery-flower-container.yml.j2') | from_yaml }}" # noqa: args[module]
       when: django_app_docker_use_flower
-      register: flower_ports
   always:
     - name: containers | Release port allocation lock
       ansible.builtin.import_role:
