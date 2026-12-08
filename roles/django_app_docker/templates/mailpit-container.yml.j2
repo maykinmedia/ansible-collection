@@ -4,7 +4,7 @@ container_default_behavior: no_defaults
 name: "{{ django_app_docker_name_prefix }}-mailpit"
 image: "{{ django_app_docker_mailpit_image }}"
 hostname: "{{ django_app_docker_name_prefix }}-mailpit"
-state: started
+state: "{{ django_app_docker_state }}"
 pull: no  # only pull when missing, the image tag is pinned
 restart_policy: always
 {% include 'networks.yml.j2' %}

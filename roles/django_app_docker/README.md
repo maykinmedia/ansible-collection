@@ -103,6 +103,9 @@ runs a `<prefix>-mailpit` container ([Mailpit](https://mailpit.axllent.org/)) an
 the app's `EMAIL_*` settings at it, so no e-mail is actually sent. The regular
 `django_app_docker_mail_*` settings are kept and used again when Mailpit is turned off;
 the container is then removed (the `<prefix>-mailpit` volume with the caught e-mail is kept).
+With `django_app_docker_state: absent` the mailpit container is removed as well. Like the other
+volumes, the `<prefix>-mailpit` volume is not removed by the role: a playbook that removes a whole
+environment has to remove it itself.
 
 * `django_app_docker_mailpit_password` (required) and `django_app_docker_mailpit_user` -
   basic auth for the web UI. The caught e-mail can contain personal data, so use a vault

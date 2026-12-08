@@ -1,6 +1,13 @@
 ---
 # Mailpit catches all outgoing e-mail of the app (see env.j2) and shows it in a web UI.
 # The UI port is allocated the same way as for flower.
+# With django_app_docker_state: absent (e.g. when removing an environment) the container is removed, like the
+# other containers of this role. The volume is never removed by this role, just like the other volumes.
+
+# Whether the mailpit container should exist after this run
+- name: mailpit | Determine whether the mailpit container should run
+  ansible.builtin.set_fact:
+    _django_app_docker_mailpit_run: "{{ django_app_docker_use_mailpit | bool and django_app_docker_state != 'absent' }}"
 
 - name: mailpit | Check that a password is set for the web UI
   ansible.builtin.assert:
@@ -9,7 +16,7 @@
       - "' ' not in django_app_docker_mailpit_password and ':' not in django_app_docker_mailpit_password"
     fail_msg: django_app_docker_mailpit_password must be set and must not contain spaces or colons
     quiet: true
-  when: django_app_docker_use_mailpit
+  when: _django_app_docker_mailpit_run
 
 - name: mailpit | Check if the mailpit container already exists and register its port
   community.docker.docker_container_info:
@@ -25,10 +32,10 @@
 
 - name: mailpit | Determine whether the mailpit container needs a newly allocated port
   ansible.builtin.set_fact:
-    _django_app_docker_mailpit_needs_new_port: "{{ django_app_docker_use_mailpit and not _django_app_docker_mailpit_current_port }}"
+    _django_app_docker_mailpit_needs_new_port: "{{ _django_app_docker_mailpit_run and not _django_app_docker_mailpit_current_port }}"
 
 - name: mailpit | Allocate a port and run the mailpit container
-  when: django_app_docker_use_mailpit
+  when: _django_app_docker_mailpit_run
   block:
     - name: mailpit | Provision the mailpit volume
       community.docker.docker_volume:
@@ -63,11 +70,13 @@
         tasks_from: release
       when: _django_app_docker_mailpit_needs_new_port
 
-# The volume with the caught e-mail is kept, remove it manually if no longer needed
-- name: mailpit | Remove the mailpit container when mailpit is disabled
+# When Mailpit is turned off or django_app_docker_state is absent.
+# The volume with the caught e-mail is kept: turning Mailpit on again shows the old mail.
+# A playbook that removes a whole environment should remove the <prefix>-mailpit volume itself.
+- name: mailpit | Remove the mailpit container when mailpit is disabled or the environment is removed
   community.docker.docker_container:
     name: "{{ django_app_docker_name_prefix }}-mailpit"
     state: absent
   when:
-    - not django_app_docker_use_mailpit
+    - not _django_app_docker_mailpit_run
     - _django_app_docker_container_info_mailpit.exists
