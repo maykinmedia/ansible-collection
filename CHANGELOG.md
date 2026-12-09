@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.6.0
+
+- [`Taiga #1788`][#1788] Added support for [Mailpit](https://mailpit.axllent.org/) running in a container per environment.
+  The web UI is available at https://environment/\_mailpit/.
+  With `django_app_docker_state: absent` the mailpit container is removed too; the `<prefix>-mailpit` volume is
+  left to the calling playbook, like the other volumes.
+
+[#1788]: https://taiga.maykinmedia.nl/project/maykin-intranet/issue/1788
+
 ## 2.5.3
 
 - `django_app_docker` now sets the volume permissions before starting the containers. On a first deploy the

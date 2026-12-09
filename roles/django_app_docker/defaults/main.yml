@@ -247,6 +247,29 @@ django_app_docker_mail_default_from: "{{ django_app_docker_name_prefix }}@{{ dja
 
 #######################################
 #                                     #
+# Mailpit (catch outgoing e-mail)     #
+#                                     #
+#######################################
+
+# Set to `true` to run a Mailpit container that catches all outgoing e-mail instead of
+# sending it. Overrides the e-mail host/port/credentials above (they are kept, so turning
+# Mailpit off again restores normal sending). Meant for test environments only.
+django_app_docker_use_mailpit: false
+django_app_docker_mailpit_image: docker.io/axllent/mailpit:v1.34.1
+# The web UI is published on 127.0.0.1 with a free port from django_app_docker_port_range,
+# to be proxied by nginx. The port is available as the fact `django_app_docker_mailpit_port`.
+# Path the web UI is served on, e.g. https://<domain>/_mailpit/
+django_app_docker_mailpit_url_prefix: _mailpit
+# Basic auth for the web UI. The password is mandatory when Mailpit is enabled.
+# Must not contain spaces or colons.
+django_app_docker_mailpit_user: mailpit
+django_app_docker_mailpit_password: ""
+# Retention: the oldest messages are deleted when either limit is reached
+django_app_docker_mailpit_max_messages: 50
+django_app_docker_mailpit_max_age: 3d
+
+#######################################
+#                                     #
 # Extra required envvars              #
 #                                     #
 #######################################
@@ -287,6 +310,7 @@ django_app_docker_celery_monitor_labels: {}
 django_app_docker_rabbitmq_labels: {}
 django_app_docker_redis_labels: {}
 django_app_docker_elasticsearch_labels: {}
+django_app_docker_mailpit_labels: {}
 # Run /app/src/manage.py setup_configuration command. Use django_app_docker_extra_env to add the correct environment variables.
 django_app_docker_config_enable: false
 # Ansible will wait running setup configuration until it receives this status code from 127.0.0.1:HOSTPORT
