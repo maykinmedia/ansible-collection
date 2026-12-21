@@ -9,3 +9,7 @@ env:
 {% if django_app_docker_use_flower and django_app_docker_flower_url_prefix %}
   FLOWER_URL_PREFIX: "{{ django_app_docker_flower_url_prefix }}"
 {% endif %}
+{# Container specific envvars: set _container_extra_env before including this template. #}
+{% for name, value in (_container_extra_env | default({})).items() %}
+  {{ name }}: {{ value | string | to_json }}
+{% endfor %}
