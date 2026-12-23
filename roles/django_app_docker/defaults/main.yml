@@ -293,6 +293,16 @@ django_app_docker_default_env: {}
 #     SOME_ENVVAR: some-value
 #
 django_app_docker_extra_env: {}
+
+# Extra environment variables for the celery beat container only. These are passed to the container directly
+# instead of through the .env file, and therefore override any entry in the .env file for this container.
+#
+# Format:
+#
+#   django_app_docker_celery_beat_extra_env:
+#     SOME_ENVVAR: some-value
+#
+django_app_docker_celery_beat_extra_env: {}
 # Add JWT_LEEWAY envvar to .env: https://open-zaak.readthedocs.io/en/latest/installation/reference/time.html?highlight=JWT_LEEWAY#jwt-validation
 django_app_docker_jwt_leeway: ""
 

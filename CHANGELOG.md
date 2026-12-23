@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.0
+
+- `django_app_docker` now has `django_app_docker_celery_beat_extra_env` to set environment variables on the celery beat
+  container only, e.g. `OTEL_SDK_DISABLED: "true"`. They override the same variables in the `.env` file.
+
 ## 2.6.0
 
 - [`Taiga #1788`][#1788] Added support for [Mailpit](https://mailpit.axllent.org/) running in a container per environment.

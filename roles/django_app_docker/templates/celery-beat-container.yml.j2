@@ -20,6 +20,7 @@ log_options:
 labels: {{ django_app_docker_celery_beat_labels }}
 
 {% include 'volumes.yml.j2' %}
+{% set _container_extra_env = django_app_docker_celery_beat_extra_env %}
 {% include 'container-env.yml.j2' %}
 
 memory: {{ django_app_docker_celery_beat_memory_limit }}
