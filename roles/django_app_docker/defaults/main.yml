@@ -148,6 +148,12 @@ django_app_docker_celery_memory_swap_limit: 0
 django_app_docker_celery_beat_memory_limit: 0
 django_app_docker_celery_beat_memory_swap_limit: 0
 
+django_app_docker_flower_memory_limit: 0
+django_app_docker_flower_memory_swap_limit: 0
+
+django_app_docker_redis_memory_limit: 0
+django_app_docker_redis_memory_swap_limit: 0
+
 # Configure container cpu limit (A value of 1.5 means that at most one and a half CPU (core) will be used)
 django_app_docker_cpus: 0
 django_app_docker_celery_cpus: 0

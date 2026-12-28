@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.0
+
+- [`Github issue #514`][#514] `django_app_docker` now supports memory limits on the flower and redis containers, with `django_app_docker_flower_memory_limit`, `django_app_docker_redis_memory_limit` and their `_memory_swap_limit` counterparts. The default is `0` (unlimited), as before.
+
+[#514]: https://github.com/maykinmedia/open-forms-deployment/issues/514
+
 ## 2.7.0
 
 - `django_app_docker` now has `django_app_docker_celery_beat_extra_env` to set environment variables on the celery beat

@@ -22,6 +22,9 @@ labels: {{ django_app_docker_flower_labels }}
 {% include 'volumes.yml.j2' %}
 {% include 'container-env.yml.j2' %}
 
+memory: {{ django_app_docker_flower_memory_limit }}
+memory_swap: {{ django_app_docker_flower_memory_swap_limit }}
+
 published_ports:
 {% if _django_app_docker_flower_current_port %}
   - "127.0.0.1:{{ _django_app_docker_flower_current_port }}:5555"
