@@ -16,4 +16,7 @@ log_options:
   max-size: 10m
   max-file: '10'
 
+memory: {{ django_app_docker_redis_memory_limit }}
+memory_swap: {{ django_app_docker_redis_memory_swap_limit }}
+
 labels: {{ django_app_docker_redis_labels }}
